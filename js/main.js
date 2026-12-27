@@ -136,7 +136,7 @@ const start = async () => {
 
   await loaded;
   world.stop = world.goal = ui.readScroll();
-  await world.renderer.compileAsync(world.scene, world.rig.camera);
+  await world.prepare();
   world.warmUp();
 
   let last = null, scene = world.daylight.name;

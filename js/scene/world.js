@@ -246,11 +246,13 @@ export class World {
     this.sinceBake = (this.sinceBake ?? 9) + dt;
     const guests = this.guest?.materials ?? [];
     if (room?.stale && this.rig.approach > 0.98 && (!changing || this.sinceBake > 0.35 || !room.bounce)) {
-      const sun = this.sky.uniforms.uSunPower, power = sun.value, hide = [this.guest?.root, this.rain.mesh, this.rain.rings].filter(Boolean), was = hide.map((o) => o.visible);
+      const sun = this.sky.uniforms.uSunPower, power = sun.value, hide = [this.rain.mesh, this.rain.rings], was = hide.map((o) => o.visible), spinel = this.guest?.root.position;
       sun.value = 0; hide.forEach((o) => { o.visible = false; }); // the sun is a light of its own
+      if (spinel) spinel.y -= 900; // out of the picture, but not hidden: one lamp less would mean new shaders for everything
       this.sun.shadow.needsUpdate = this.lamp.shadow.needsUpdate = true;
       this.roomLight.bake(room, room.middle);
       sun.value = power; hide.forEach((o, i) => { o.visible = was[i]; });
+      if (spinel) spinel.y += 900;
       this.sun.shadow.needsUpdate = this.lamp.shadow.needsUpdate = true; // Spinel's shadow again
       room.stale = changing; this.sinceBake = 0; this.guestMap = undefined;
     }
@@ -323,6 +325,21 @@ export class World {
       c.updateProjectionMatrix();
       shadow.normalBias = 0.012 + wide * 0.0014; shadow.bias = -(0.006 + span * 0.0006) / c.far;
     }
+  }
+
+  // Readies all materials side by side, in exactly the form the picture will need them.
+  // Left to the first frame, the graphics driver would do them one after the other.
+  async prepare() {
+    const r = this.renderer, rooms = Object.values(this.rooms), standIn = this.roomLight.blank();
+    for (const room of rooms) this.roomLight.use(room.materials, standIn.texture);
+    this.scene.environment = standIn.texture; // the sky has not made its own yet
+    r.setRenderTarget(this.quality.high ? this.picture.picture : this.composer.readBuffer);
+    const ready = r.compileAsync(this.scene, this.rig.camera);
+    r.setRenderTarget(null);
+    this.scene.environment = null;
+    await ready;
+    for (const room of rooms) this.roomLight.use(room.materials, null);
+    standIn.dispose();
   }
 
   // Shows every stop once behind the loading doors, so nothing stutters later on.

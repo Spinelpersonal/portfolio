@@ -10,6 +10,9 @@ export class RoomLight {
     this.pmrem = new THREE.PMREMGenerator(renderer);
   }
 
+  // An empty reflection of the same size as the real ones.
+  blank() { return this.pmrem.fromCubemap(this.cube.texture); }
+
   #photo(room) {
     this.eye.update(this.renderer, this.scene);
     const old = room.bounce;
