@@ -18,6 +18,12 @@ export const content = {
     petted: ['Oh! Hello.', 'That tickles my antenna.', 'Again, please.'],
     sleepy: 'Five more minutes…',
     noRecord: 'No record on here yet. I’ll hum instead.',
+    paint: ['I did say wet paint.', 'Now it has your name on it. Sort of.', 'Fine. It’s modern art.'],
+    bell: 'You rang?',
+    stars: ['I can see your house from here.', 'Third star on the left is mine.'],
+    emptyBox: 'That box is still empty.',
+    basement: 'Oh. You weren’t supposed to find this.',
+    crystal: 'These are spinels. I’m named after them.',
   },
 
   arrive: {
@@ -39,6 +45,7 @@ export const content = {
       '[FACT 2]', // TODO
       '[FACT 3]', // TODO
     ],
+    pictures: ['', '', ''], // optional photos above the sofa: 'assets/images/photo.jpg'
   },
 
   favourites: {
@@ -82,5 +89,11 @@ export const content = {
       { name: '[LINK 3]', url: '' }, // TODO
       { name: '[LINK 4]', url: '' }, // TODO
     ],
+  },
+
+  // The hidden floor
+  basement: {
+    title: 'Basement',
+    text: '[SECRET MESSAGE]', // TODO: something only curious visitors get to read
   },
 };

@@ -141,7 +141,7 @@ export class World {
     this.ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, -(y / h) * 2 + 1), this.rig.camera);
     let best = null;
     for (const t of this.targets) {
-      if (t.stop !== undefined && Math.abs(this.stop - t.stop) > 0.1) continue;
+      if (this.rig.cellar ? t.stop >= 0 : t.stop !== undefined && Math.abs(this.stop - t.stop) > 0.1) continue;
       const hit = this.ray.intersectObject(t.object, true)[0];
       if (hit && (!best || hit.distance < best.distance)) best = { ...t, distance: hit.distance };
     }
@@ -164,6 +164,12 @@ export class World {
     this.leg = { ...next, to };
     this.riding = { seconds: (next.from === 0 || to === 0 ? 4.2 : 3.4) + Math.abs(to - next.from) * 0.25 };
     this.rig.jump = true;
+  }
+
+  // The hidden floor: main.js closes the lift doors before calling this.
+  setCellar(on) {
+    this.rig.cellar = on; this.rig.focus(null);
+    this.rig.sway.set(0, 0);
   }
 
   // Where on the route are we? Scrolling moves between neighbouring stops, a ride may skip some.
@@ -205,10 +211,11 @@ export class World {
     for (const id of ROOM_IDS) {
       const r = this.rooms[id], here = r === room;
       r.inner.visible = here;
-      r.group.visible = here || !rig.inside;
+      r.group.visible = here || (!rig.inside && !r.dark);
       r.shell.setWindow(here ? smooth(0.3, 0.85, rig.approach) : 0, here ? 1 - smooth(0, 0.3, rig.approach) : 1, look.windows * 1.25);
     }
     this.tower.group.visible = !rig.inside;
+    this.city.group.visible = this.sky.dome.visible = !rig.cellar;
 
     this.#applyLook(look, room, changing, dt);
     if (rig.focused && Math.abs(this.goal - rig.focused.stop) > 0.03) this.lookCloser(null);
@@ -255,10 +262,10 @@ export class World {
     const m = this.m, rig = this.rig, depth = rig.depth, dim = look.lamps, on = room ? room.lit ?? 1 : 0;
     this.sky.apply(look, this.time, dt, changing, depth > 0.5 ? look.keyDir : look.disc);
     this.scene.environmentIntensity = look.env;
-    this.renderer.toneMappingExposure = look.exposure * mix(1, mix(1.4, 0.72, dim), depth); // our eyes adjust indoors
-    this.hemi.color.copy(look.skyLight); this.hemi.groundColor.copy(look.groundLight); this.hemi.intensity = mix(look.ambient, (1 - dim) * 0.75, depth); // indoors: cool light from the sky coming through the windows
+    this.renderer.toneMappingExposure = rig.cellar ? 1.05 : look.exposure * mix(1, mix(1.4, 0.72, dim), depth); // our eyes adjust indoors
+    this.hemi.color.copy(look.skyLight); this.hemi.groundColor.copy(look.groundLight); this.hemi.intensity = rig.cellar ? 0 : mix(look.ambient, (1 - dim) * 0.75, depth); // indoors: cool light from the sky coming through the windows
     this.bloom.strength = mix(0.14, 0.4, dim) * mix(1, 0.75, depth);
-    if (this.quality.high) this.picture.apply(look, look.disc, depth > 0 && room ? room.box : null, rig.inside, room?.place.height > 4 ? 0.45 : 0.8);
+    if (this.quality.high) this.picture.apply(look, look.disc, depth > 0 && room && !room.dark ? room.box : null, rig.inside, room?.place.height > 4 ? 0.45 : 0.8);
     else { const f = this.scene.fog; f.color.copy(look.haze); f.near = 60; f.far = 2.1 / look.hazeDensity; }
 
     this.#aimSun(look, room);
@@ -279,10 +286,10 @@ export class World {
       this.lamp.position.set(x + l.x, y + ROOM.floor + height - (l.drop ?? 0.6), z + l.z);
       this.lamp.target.position.set(x + l.x + (l.tx ?? 0), y, z + l.z + (l.tz ?? -0.2));
       this.lamp.distance = height > 4 ? 20 : 13;
-      this.lamp.color.set(l.color); this.lamp.intensity = l.power * need;
+      this.lamp.color.set(l.color); this.lamp.intensity = l.power * (room.dark ? 1 : need);
       this.fill.distance = 14;
-      this.fill.position.set(x + (l.fx ?? 0), y + 1.7, z + (l.fz ?? -3.4));
-      this.fill.color.set(l.fill ?? l.color); this.fill.intensity = (l.fillPower ?? 6) * need * 0.6;
+      this.fill.position.set(x + (l.fx ?? 0), y + (l.fy ?? 1.7), z + (l.fz ?? -3.4));
+      this.fill.color.set(l.fill ?? l.color); this.fill.distance = room.dark ? 20 : 14; this.fill.intensity = l.glow ?? (l.fillPower ?? 6) * need * 0.6; // `glow` ignores the lamps, for a fire or a screen
     } else {
       // outside: floodlights on the top of the tower from far away, terrace bulbs up close, and a light on Spinel
       const near = this.leg.from === 0 ? smooth(0.3, 0.9, this.leg.t) : 1, spot = this.guest?.root.position;
@@ -308,7 +315,7 @@ export class World {
     let front = span * 2.2; // things further than this towards the sun cast no shadow
     if (room) { centre.lerp(room.middle, near); const size = room.place.height > 4 ? 7.4 : 6; span = mix(span, size, near); wide = mix(wide, size, near); front = mix(front, 9, near); }
     const sun = this.sun, shadow = sun.shadow, c = shadow.camera;
-    sun.color.copy(look.key); sun.intensity = look.keyPower;
+    sun.color.copy(look.key); sun.intensity = room?.dark ? 0 : look.keyPower;
     sun.target.position.copy(centre);
     sun.position.copy(centre).addScaledVector(look.keyDir, front);
     if (Math.abs(c.top - span) + Math.abs(c.right - wide) > 0.001) {
@@ -322,6 +329,7 @@ export class World {
   warmUp() {
     const goal = this.goal;
     for (let i = 0; i < STOPS.length; i++) { this.goal = i; this.#jump(); }
+    this.setCellar(true); this.#jump(); this.setCellar(false);
     this.goal = goal; this.#jump();
   }
 

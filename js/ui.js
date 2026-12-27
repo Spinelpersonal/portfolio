@@ -32,7 +32,7 @@ export function dial() {
   box.className = 'dial'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = `<svg viewBox="0 0 120 66"><path class="face" d="M4 60a56 56 0 0 1 112 0v4H4z"/><path class="ring" d="M9 60a51 51 0 0 1 102 0"/><g class="ticks">${ticks}</g><g class="marks">${marks}</g><g class="needle"><path d="M58.3 58 60 15l1.7 43z"/></g><circle class="hub" cx="60" cy="58" r="5.5"/></svg>`;
   const needle = box.querySelector('.needle');
-  return { box, turn: (k) => { needle.style.transform = `rotate(${-80 + Math.min(1, Math.max(0, k)) * 160}deg)`; } };
+  return { box, turn: (k) => { needle.style.transform = `rotate(${-80 + Math.min(1, Math.max(-0.12, k)) * 160}deg)`; } };
 }
 
 const svg = (paths) => { const s = document.createElement('span'); s.style.display = 'grid'; s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`; return s; };
@@ -41,6 +41,7 @@ const ICONS = {
   sunrise: '<path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 3v4M9.5 5.5 12 3l2.5 2.5M3.5 10l1.5 1M20.5 10 19 11"/>',
   day: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5"/>',
   sunset: '<path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 3v4M9.5 4.5 12 7l2.5-2.5M3.5 10l1.5 1M20.5 10 19 11"/>',
+  sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/>',
   night: '<path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5 3.3 3.3 0 0 1-.5 6.5zM8 18.5 7 21M12.5 18.5l-1 2.5M17 18.5 16 21"/>',
 };
 
@@ -126,7 +127,27 @@ export class UI {
     this.sceneButtons = {};
     const make = (key, label, body, cls) => (this.sceneButtons[key] = el('button', { type: 'button', cls, title: label, 'aria-label': label, onclick: () => this.emit('scene', key) }, body));
     const bar = el('div', { cls: 'switch', role: 'group', 'aria-label': 'Time of day' }, make('auto', 'Follow my clock', 'Now', 'auto'), ...Object.entries(names).map(([k, n]) => make(k, n, svg(ICONS[k]))));
-    document.getElementById('top').append(bar);
+    this.soundButton = el('button', { type: 'button', cls: 'sound', title: 'Sound', 'aria-label': 'Sound', 'aria-pressed': 'false', onclick: () => this.emit('sound') }, svg(ICONS.sound));
+    document.getElementById('top').append(bar, el('div', { cls: 'switch' }, this.soundButton));
+  }
+
+  showSound(on) { this.soundButton.setAttribute('aria-pressed', String(on)); }
+
+  // Marks one line of a list, for example the project whose plan was clicked.
+  mark(id, i) {
+    const lines = this.sections.find((s) => s.id === id).view.querySelectorAll('li');
+    lines.forEach((l, k) => l.classList.toggle('marked', k === i));
+    lines[i]?.scrollIntoView({ block: 'nearest', behavior: this.calm ? 'auto' : 'smooth' });
+  }
+
+  // The lift doors, and the text card of the hidden floor
+  doors(shut) { document.body.classList.toggle('shut', shut); return new Promise((done) => setTimeout(done, this.calm ? 80 : 1050)); }
+
+  cellar(on) {
+    document.body.classList.toggle('below', on);
+    this.card ??= document.body.appendChild(el('aside', { id: 'cellar', cls: 'panel' }, el('header', { cls: 'plate' }, el('span', { cls: 'no', 'aria-hidden': 'true' }, 'B'), el('h2', {}, content.basement.title)), el('p', {}, content.basement.text), el('button', { cls: 'enter', type: 'button', onclick: () => this.emit('up') }, 'Back up')));
+    this.card.hidden = !on;
+    if (on) this.dial.turn(-0.12);
   }
 
   showScene(choice, actual) {
@@ -141,6 +162,7 @@ export class UI {
   }
 
   stopAt(i) { return STOPS[i].id; }
+  indexOf(id) { return STOPS.findIndex((s) => s.id === id); }
 
   go(id) {
     const i = STOPS.findIndex((s) => s.id === id);
@@ -164,11 +186,12 @@ export class UI {
       const away = riding ? (i === leg.to ? 1 - leg.t : i === leg.from ? leg.t : 9) : Math.abs(stop - i);
       const show = Math.max(0, Math.min(1, 1.5 - away * 5)).toFixed(2);
       if (view.dataset.show === show) return;
+      if (show === '0.00') view.querySelectorAll('.marked').forEach((l) => l.classList.remove('marked'));
       view.dataset.show = show;
       view.style.setProperty('--show', show);
       view.classList.toggle('away', show < 0.4);
     });
-    this.dial.turn(1 - (Math.max(1, stop) - 1) / (STOPS.length - 2));
+    if (!document.body.classList.contains('below')) this.dial.turn(1 - (Math.max(1, stop) - 1) / (STOPS.length - 2));
     const at = leg.t < 0.5 ? leg.from : leg.to;
     if (at !== this.at) {
       this.at = at;

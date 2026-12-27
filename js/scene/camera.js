@@ -1,7 +1,7 @@
 // The camera's journey: from the skyline to the terrace, then in through a window,
 // back out, along the front of the tower and in through the next one.
 import * as THREE from 'three';
-import { ROOM, ROOMS, STOPS } from './layout.js';
+import { CELLAR, ROOM, ROOMS, STOPS } from './layout.js';
 
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (t * 6 - 15) + 10); };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -31,11 +31,11 @@ export class CameraRig {
     STOPS.forEach((s, i) => {
       const rest = this.rest[i], out = this.out[i];
       if (s.room) {
-        const r = ROOMS[s.room], tall = r.height > 4, eye = tall ? 2.1 : 1.72;
+        const r = ROOMS[s.room], tall = r.height > 4, eye = tall ? 2.45 : 1.72;
         // turned left, so the windows on that side are in view
         rest.pos.set(r.x, r.y + eye, r.z - 1.05);
-        rest.look.set(r.x - blend(0.6, 1.1), r.y + (tall ? 2.3 : 1.4), r.z + ROOM.back);
-        rest.fov = this.#fovFor(blend(4.9, 7.9), tall ? 4.6 : 3.0, -1.05 - ROOM.back, 44, 88);
+        rest.look.set(r.x - blend(0.6, 1.1), r.y + (tall ? 1.72 : 1.4), r.z + ROOM.back);
+        rest.fov = this.#fovFor(blend(4.9, 7.9), tall ? 5.0 : 3.0, -1.05 - ROOM.back, 44, 88);
         out.pos.set(r.x, r.y + eye + (tall ? 1.6 : 0.1), OUTSIDE);
         out.look.set(r.x, r.y + eye + (tall ? 0.6 : 0.05), r.z);
         out.fov = this.narrow ? 60 : 46;
@@ -72,6 +72,7 @@ export class CameraRig {
     this.#stepBack(target, this.near, target.ceiling);
     // never lean back through a wall
     const r = ROOMS[STOPS[target.stop].room];
+    if (!r) return;
     this.near.pos.x = clamp(this.near.pos.x, r.x - ROOM.half + 0.3, r.x + ROOM.half - 0.3);
     this.near.pos.z = Math.min(this.near.pos.z, r.z - 0.8);
   }
@@ -118,6 +119,11 @@ export class CameraRig {
     this.inside = Boolean(r) && n.pos.z < r.z - 0.42;
     this.approach = r ? (this.inside ? 1 : 1 - smooth(3.4, 11, gap)) : 0;
     this.depth = this.approach > 0 ? 1 - smooth(-0.5, 2.2, n.pos.z - r.z) : 0; // 0 outside, 1 fully inside
+
+    if (this.cellar) { // down in the basement: a fixed spot, only the small sway stays
+      const c = ROOMS.basement; this.room = 'basement'; this.inside = true; this.approach = this.depth = 1;
+      n.pos.set(c.x + CELLAR.pos[0], c.y + CELLAR.pos[1], c.z + CELLAR.pos[2]); n.look.set(c.x + CELLAR.look[0], c.y + CELLAR.look[1], c.z + CELLAR.look[2]); n.fov = this.narrow ? 66 : 52;
+    }
 
     this.lean = calm ? (this.focused ? 1 : 0) : clamp(this.lean + (this.focused ? dt : -dt) / 1.4, 0, 1);
     this.closeness = ease(this.lean);

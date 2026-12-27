@@ -48,7 +48,7 @@ export function buildShell(parent, all, room, theme) {
   const depth = ROOM.front - back, zc = (ROOM.front + back) / 2, top = Y0 + H;
   const wall = { color: theme.wall }, trim = { color: theme.trim ?? '#eee7d8' }, low = { color: theme.wainscot ?? theme.wall };
   const wallMat = theme.wallMaterial ? m[theme.wallMaterial] : m.wall;
-  b.box(hw * 2 + 0.4, 0.05, depth + 0.4, m[theme.floor ?? 'parquet'], 0, Y0 - 0.05, zc, { swap: false, uv: 'metres' });
+  b.box(hw * 2 + 0.4, 0.05, depth + 0.4, m[theme.floor ?? 'parquet'], 0, Y0 - 0.05, zc, { swap: false, uv: 'metres', color: theme.floorColor ?? '#ffffff' });
   b.box(hw * 2 + 0.6, 0.12, depth + 0.6, m.matte, 0, top, zc, { color: theme.ceiling ?? '#f2ece0' });
   b.box(hw * 2 + 0.6, H + 0.2, 0.2, wallMat, 0, Y0 - 0.1, back - 0.1, wall);
   b.box(0.2, H + 0.2, depth + 0.6, wallMat, hw + 0.1, Y0 - 0.1, zc, wall);

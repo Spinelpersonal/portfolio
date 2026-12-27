@@ -5,6 +5,13 @@ import { canvasTexture, normalFromHeight, seeded } from './kit.js';
 
 export const CELL = { w: 2.6, h: 3.6, cols: 8, rows: 16 }; // one window of a city building
 
+// Polished spots in a texture would turn every lamp into a glaring dot, so keep a little roughness.
+const soften = (mat, least) => {
+  mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, ${least.toFixed(2)});`); };
+  mat.customProgramCacheKey = () => `soft${least}`;
+  return mat;
+};
+
 export function createMaterials(manager) {
   const loader = new THREE.TextureLoader(manager);
   const load = (file, metres, srgb) => {
@@ -67,7 +74,7 @@ export function createMaterials(manager) {
     shops: shopFronts(),
     in: {
       wall: photo('plaster', 2.4, { color: 0xffffff }, { bump: 0.6 }),
-      parquet: photo('parquet', 3.0, { color: 0xd6dccb, roughness: 0.86 }, { bump: 1.2 }),
+      parquet: soften(photo('parquet', 3.0, { color: 0xd6dccb, roughness: 0.86 }, { bump: 1.2 }), 0.46),
       marble: photo('marble', 2.6, { color: 0xffffff, roughness: 0.6 }),
       walnut: photo('walnut', 1.5, { color: 0xd6bda8 }, { grain: true }),
       oak: photo('oak', 1.6, { color: 0xffffff }, { grain: true }),

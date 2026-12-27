@@ -29,6 +29,7 @@
 .panel ul { list-style: none; padding: 0; }
 .panel li { padding: 10px 0; border-top: 1px solid var(--line); }
 .panel li:first-child { border-top: 0; }
+.panel li.marked { margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .panel li strong { font: 600 1.15rem/1.35 var(--display); display: block; }
 .panel dt { color: var(--soft); font-size: 0.95rem; }
 .panel dd { font: 600 1.15rem/1.35 var(--display); padding-bottom: 12px; }
@@ -73,9 +74,15 @@
 }
 @media (prefers-reduced-motion: reduce) { .panel, #bubble { transition: none; } }
 
+/* the hidden floor */
+#cellar { position: fixed; z-index: 5; right: calc(var(--lift) + 36px); top: 50%; transform: translateY(-50%); }
+#cellar[hidden] { display: none; }
+body.below #floors { visibility: hidden; }
+@media (max-width: 820px), (max-aspect-ratio: 1/1) { #cellar { right: 0; left: 0; bottom: 0; top: auto; transform: none; } }
+
 /* no 3D available: the same content as a simple page */
 body.flat { background: linear-gradient(#0b241f, #1d5549); overflow: auto; height: auto; }
-body.flat #scene, body.flat #lift, body.flat #bubble, body.flat .enter, body.flat .switch { display: none; }
+body.flat #scene, body.flat #lift, body.flat #bubble, body.flat #top, body.flat .enter, body.flat .switch { display: none; }
 body.flat .floor { height: auto; padding: 18px 16px; }
 body.flat .pin { position: static; height: auto; padding: 0; justify-content: center; }
 body.flat .panel, body.flat .welcome { width: min(620px, 100%); max-height: none; opacity: 1; border-radius: 6px; }

@@ -1,8 +1,9 @@
 // Spinel: the small round robot who lives here and shows people around.
 import * as THREE from 'three';
 import { Batch, canvasTexture, seeded } from './scene/kit.js';
-import { ROOMS, STOPS } from './scene/layout.js';
+import { CELLAR, ROOMS, STOPS } from './scene/layout.js';
 
+const stopOf = (i) => (i < 0 ? CELLAR : STOPS[i]);
 const PINK = '#ff5d86';
 const ease = (t) => t * t * (3 - 2 * t);
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
@@ -119,14 +120,14 @@ export class Robot {
 
   // Where Spinel waits at a stop. Rooms measure from their own window.
   #spot(i, out) {
-    const s = STOPS[i], r = s.room && ROOMS[s.room], p = (this.world.rig.narrow && s.spotTall) || s.spot;
+    const s = stopOf(i), r = s.room && ROOMS[s.room], p = (this.world.rig.narrow && s.spotTall) || s.spot;
     return out.set(p[0] + (r ? r.x : 0), p[1] + (r ? r.y : 0), p[2] + (r ? r.z : 0));
   }
 
   update(state) {
     const { dt, time, leg, calm, look } = state, w = this.world, cam = w.rig.camera;
     // Spinel does not travel along: leaving one spot and popping up at the next, before we arrive there
-    const i = leg.t < 0.5 ? leg.from : leg.to;
+    const i = w.rig.cellar ? -1 : leg.t < 0.5 ? leg.from : leg.to;
     this.at ??= i;
     this.size = Math.max(0, Math.min(1, this.size + (this.at === i ? dt : -dt) / 0.22));
     if (calm) this.size = 1;
@@ -134,7 +135,7 @@ export class Robot {
     this.#spot(this.at, this.home);
     if (this.override) this.home.lerp(this.override, w.rig.closeness);
     this.root.position.copy(this.home);
-    this.root.scale.setScalar((STOPS[this.at].size ?? (STOPS[this.at].room ? 1.1 : 1.25)) * (1 - 0.3 * w.rig.closeness) * Math.max(0.001, ease(this.size)));
+    this.root.scale.setScalar((stopOf(this.at).size ?? (stopOf(this.at).room ? 1.1 : 1.25)) * (1 - 0.3 * w.rig.closeness) * Math.max(0.001, ease(this.size)));
 
     /* mood */
     this.idle += dt;
@@ -176,7 +177,7 @@ export class Robot {
     const pulse = calm ? 1 : 0.85 + Math.sin(time * 2.4) * 0.15, dim = asleep ? 0.35 : 1;
     this.gemMaterial.emissiveIntensity = (0.55 + look.lamps * 0.9) * pulse * dim;
     this.glowMaterial.emissiveIntensity = (0.8 + look.lamps * 0.35 * (1 - w.rig.closeness)) * pulse * dim;
-    this.shell.color.setScalar(STOPS[this.at].room ? 1 - look.lamps * 0.45 : 1); // lamps are close indoors
+    this.shell.color.setScalar(this.at < 0 ? 1 : STOPS[this.at].room ? 1 - look.lamps * 0.45 : 1); // lamps are close indoors
     this.screen.emissiveIntensity = 1.15 + (1 - look.lamps) * 0.5;
     this.light.intensity = (0.2 + look.lamps * 0.7) * dim * (1 - 0.88 * w.rig.closeness);
     this.notes.forEach((s, n) => {

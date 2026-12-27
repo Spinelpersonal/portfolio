@@ -21,7 +21,8 @@ export const ROOMS = {
   favourites: upstairs(27),
   workshop: upstairs(18),
   now: upstairs(9),
-  lobby: { number: 'L', x: -PODIUM.half + CORNER, y: 0, z: PODIUM.front, window: { w: 1.6, h: 5.4, sill: 0.8 }, height: 6.9 },
+  lobby: { number: 'L', x: -PODIUM.half + CORNER, y: 0.1, z: PODIUM.front, window: { w: 1.6, h: 5.4, sill: 0.7 }, height: 6.9 },
+  basement: { number: 'B', x: 0, y: -60, z: 0, window: WINDOW, height: 4.6 },
 };
 export const ROOM_IDS = Object.keys(ROOMS);
 
@@ -30,9 +31,12 @@ export const ROOM_IDS = Object.keys(ROOMS);
 export const STOPS = [
   { id: 'arrive', label: '', pos: [-50, 80, 188], look: [2, 131, -10], fov: 45, tallFov: 62, spot: [-47.2, 80.1, 179.4] },
   { id: 'roof', label: 'R', look: [-0.8, TOWER.top + 4.7, -5], fit: [16, 9.4], tall: [15.6, 9], fov: 40, pitch: 5, yaw: -9, spot: [3.6, TOWER.top + 2.6, -0.2], size: 1.9, below: true },
-  { id: 'about', label: '36', room: 'about', spot: [-0.55, 1.3, -4.5] },
+  { id: 'about', label: '36', room: 'about', spot: [-0.12, 1.32, -5.7] },
   { id: 'favourites', label: '27', room: 'favourites', spot: [-0.62, 1.12, -5.0] },
-  { id: 'workshop', label: '18', room: 'workshop', spot: [-0.55, 1.3, -4.5] },
-  { id: 'now', label: '9', room: 'now', spot: [-0.55, 1.3, -4.5] },
-  { id: 'lobby', label: 'L', room: 'lobby', spot: [-0.55, 1.45, -4.8] },
+  { id: 'workshop', label: '18', room: 'workshop', spot: [-0.75, 1.3, -5.3] },
+  { id: 'now', label: '9', room: 'now', spot: [0.16, 1.28, -5.5] },
+  { id: 'lobby', label: 'L', room: 'lobby', spot: [-0.6, 1.4, -5.0] },
 ];
+
+// The basement is not on the route. You have to find it.
+export const CELLAR = { id: 'basement', room: 'basement', pos: [0.3, 1.75, -0.6], look: [-0.25, 1.25, -5.5], spot: [-0.45, 0.72, -4.7] };

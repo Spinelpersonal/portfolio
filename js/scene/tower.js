@@ -14,7 +14,7 @@ export function buildTower(m, content, quality) {
 
   // windows that belong to rooms are built by the rooms themselves
   const taken = new Set();
-  for (const [id, r] of Object.entries(ROOMS)) for (const face of ['front', 'left']) for (let c = 0; c < 3; c++) taken.add(`${id === 'lobby' ? 'podium' : 'shaft'}-${face}:${r.number}:${c}`);
+  for (const [id, r] of Object.entries(ROOMS)) if (r.y >= 0) for (const face of ['front', 'left']) for (let c = 0; c < 3; c++) taken.add(`${id === 'lobby' ? 'podium' : 'shaft'}-${face}:${r.number}:${c}`);
 
   // One side of a building: ribs from bottom to top, with windows and metal panels between them.
   // It starts at its corner (x, z) and runs right (front) or backwards (left).
@@ -79,7 +79,7 @@ export function buildTower(m, content, quality) {
   body.box(P.half * 2 - 1, 0.4, 33 - 1, m.roofing, 0, P.top - 0.3, -13.5);
   solid(P.half - 0.3, P.half, 0, P.top, P.back, P.front - 0.45);
   solid(-13.4, P.half - 0.4, 0, P.top - 0.4, P.back + 0.3, -6, '#6b655c'); solid(-13.4, -13.1, 0, P.top - 0.4, -6, P.front - 0.5, '#6b655c'); solid(-P.half + 0.5, -13.4, 0, P.top - 0.4, P.back + 0.3, -5.8, '#6b655c');
-  const big = ROOMS.lobby.window;
+  const big = { ...ROOMS.lobby.window, sill: ROOMS.lobby.y + ROOMS.lobby.window.sill };
   for (const side of ['front', 'left']) {
     const left = side === 'left', dir = left ? -1 : 1, length = left ? P.front - P.back : P.half * 2, cols = Math.floor((length - EDGE * 2 + 0.01) / PITCH);
     turn.makeRotationY(left ? -Math.PI / 2 : 0).setPosition(-P.half, 0, P.front);

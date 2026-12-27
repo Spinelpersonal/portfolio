@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Batch, canvasTexture, seeded } from '../scene/kit.js';
 import { buildShell, contactShadow } from './shell.js';
-import { ceilingLamp } from './simple.js';
+import { ceilingLamp, plant } from './pieces.js';
 import { ROOM } from '../scene/layout.js';
 
 const F = ROOM.floor; // height of the floor surface
@@ -196,19 +196,7 @@ export function favouritesRoom({ parent: shellGroup, m: all, content, world, roo
   const ceiling = ceilingLamp(shellGroup, m, 0.1, -5.0, place.height);
 
   /* ---------- big leafy plant, record crate ---------- */
-  const px0 = 1.8;
-  b.lathe([[0.13, 0], [0.16, 0.02], [0.19, 0.3], [0.175, 0.31], [0.165, 0.27]], m.matte, px0, F, -4.72, { color: '#e9e2d2', seg: 40 }); b.cyl(0.168, 0.168, 0.012, m.soil, px0, F + 0.265, -4.72);
-  contactShadow(parent, px0, -4.66, 0.8, 0.7, 0.7);
-  const leaf = (() => { // a split leaf, gently folded along the middle
-    const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(0.35, -0.16, 0.56, 0.1, 0.52, 0.36); s.lineTo(0.2, 0.34); s.lineTo(0.5, 0.48); s.quadraticCurveTo(0.46, 0.66, 0.36, 0.74); s.lineTo(0.15, 0.58); s.lineTo(0.3, 0.84); s.quadraticCurveTo(0.16, 0.98, 0, 1.06);
-    s.quadraticCurveTo(-0.16, 0.98, -0.3, 0.84); s.lineTo(-0.15, 0.58); s.lineTo(-0.36, 0.74); s.quadraticCurveTo(-0.46, 0.66, -0.5, 0.48); s.lineTo(-0.2, 0.34); s.lineTo(-0.52, 0.36); s.bezierCurveTo(-0.56, 0.1, -0.35, -0.16, 0, 0);
-    const g = new THREE.ShapeGeometry(s, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getX(i)) * 0.32 - p.getY(i) ** 2 * 0.3); g.computeVertexNormals(); return g;
-  })();
-  for (let i = 0; i < 15; i++) {
-    const a = i * 2.4, reach = 0.16 + (i % 5) * 0.075, hgt = 0.62 + ((i * 7) % 10) * 0.085, X = px0 + Math.cos(a) * reach, Z = -4.7 + Math.sin(a) * reach * 0.75;
-    b.tube([[px0 + Math.cos(a) * 0.04, F + 0.26, -4.72 + Math.sin(a) * 0.04], [px0 + Math.cos(a) * reach * 0.45, F + hgt * 0.72, -4.72 + Math.sin(a) * reach * 0.4], [X, F + hgt, Z]], 0.007, m.leaf, { steps: 10, seg: 6, color: '#cfe3a4' });
-    b.add(leaf, m.leaf, { x: X, y: F + hgt, z: Z, ry: Math.PI / 2 - a, rx: 0.95 + rnd() * 0.45, rz: (rnd() - 0.5) * 0.5, scale: 0.27 + rnd() * 0.12, color: ['#ffffff', '#d7edb0', '#a7cf8d'][i % 3], uv: 'keep' });
-  }
+  plant(parent, b, m, 1.8, -4.72);
   for (const [x, z, w, dd] of [[-0.95, -4.02, 0.4, 0.012], [-0.95, -3.68, 0.4, 0.012], [-1.15, -3.85, 0.012, 0.34], [-0.75, -3.85, 0.012, 0.34]]) for (const y of [0, 0.1, 0.2]) b.box(w, 0.075, dd, m.oak, x, F + 0.02 + y, z);
   b.box(0.4, 0.012, 0.34, m.oak, -0.95, F + 0.012, -3.85);
   for (let i = 0; i < 17; i++) b.box(0.315, 0.315, 0.004, m.satin, -0.95, F + 0.026, -3.99 + i * 0.0165, { rx: -0.13, color: ['#e4572e', '#16324f', '#efe7d6', '#cf2a55', '#1c1d20', '#d9a441', '#4c9aa0'][(i * 5) % 7] });
@@ -241,6 +229,6 @@ export function favouritesRoom({ parent: shellGroup, m: all, content, world, roo
     world.clickable(p, { stop, label, action: () => world.emit('shelf', key) });
   };
   zone(sx + cw, sy + ch * 3.5, cw * 2, ch, 'Games', 'games'); zone(sx + cw, sy + ch * 2.5, cw * 2, ch, 'Films', 'films'); zone(sx + cw * 2, sy + ch * 0.5, cw * 2, ch, 'Music', 'music');
-  world.clickable(lamp, { stop, label: 'Light switch', action: () => { room.lit = room.lit ? 0 : 1; } });
+  for (const o of [lamp, ceiling.userData.shade]) world.clickable(o, { stop, label: 'Light switch', action: () => { room.lit = room.lit ? 0 : 1; world.emit('tick'); world.relight('favourites'); } });
   return room;
 }
