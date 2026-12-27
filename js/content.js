@@ -1,0 +1,86 @@
+// Every word on the site. Text in [square brackets] is a blank and shows up highlighted.
+
+export const content = {
+  site: {
+    signName: '[Nickname]', // TODO: nickname on the neon sign
+  },
+
+  // Things Spinel, the robot, says out loud
+  robot: {
+    name: 'Spinel',
+    hello: 'Hi there! Scroll down and come on up.',
+    roof: 'Best view in the whole tower.',
+    about: 'Make yourself at home.',
+    favourites: 'Try the record player. Go on.',
+    workshop: 'Don’t touch the wet paint.',
+    now: 'This desk is tidier than usual.',
+    lobby: 'That’s the whole tower. See you soon!',
+    petted: ['Oh! Hello.', 'That tickles my antenna.', 'Again, please.'],
+    sleepy: 'Five more minutes…',
+    noRecord: 'No record on here yet. I’ll hum instead.',
+  },
+
+  arrive: {
+    title: 'Hi, I’m Spinel.',
+    text: 'This tower is my place. Come on in, I’ll be waiting for you on every floor.',
+  },
+
+  roof: {
+    title: 'Roof terrace',
+    name: '[NICKNAME]', // TODO: nickname
+    bio: '[ONE LINE ABOUT ME]', // TODO: one short sentence
+  },
+
+  about: {
+    title: 'Living room',
+    text: '[A FEW SENTENCES ABOUT ME]', // TODO: two to four sentences
+    facts: [
+      '[FACT 1]', // TODO
+      '[FACT 2]', // TODO
+      '[FACT 3]', // TODO
+    ],
+  },
+
+  favourites: {
+    title: 'Record room',
+    record: {
+      song: '[RECORD PLAYER SONG]', // TODO: song title
+      artist: '[ARTIST]', // TODO
+      file: '', // TODO: 'assets/music/song.mp3'
+    },
+    music: ['[ARTIST OR ALBUM 1]', '[ARTIST OR ALBUM 2]', '[ARTIST OR ALBUM 3]'], // TODO
+    games: ['[GAME 1]', '[GAME 2]', '[GAME 3]'], // TODO
+    films: ['[FILM OR SHOW 1]', '[FILM OR SHOW 2]', '[FILM OR SHOW 3]'], // TODO
+  },
+
+  workshop: {
+    title: 'Workshop',
+    text: 'Things I’ve built, broken and occasionally finished.',
+    projects: [
+      // `link` may stay empty
+      { name: '[PROJECT 1]', text: '[WHAT IT IS]', link: '' }, // TODO
+      { name: '[PROJECT 2]', text: '[WHAT IT IS]', link: '' }, // TODO
+      { name: '[PROJECT 3]', text: '[WHAT IT IS]', link: '' }, // TODO
+    ],
+  },
+
+  now: {
+    title: 'Study',
+    items: [
+      { label: 'Playing', text: '[CURRENT GAME]' }, // TODO
+      { label: 'Learning', text: '[WHAT I’M LEARNING]' }, // TODO
+      { label: 'Obsessed with', text: '[CURRENT OBSESSION]' }, // TODO
+    ],
+  },
+
+  lobby: {
+    title: 'Lobby',
+    text: 'Thanks for visiting. You can find me here:',
+    links: [
+      { name: '[LINK 1]', url: '' }, // TODO: { name: 'GitHub', url: 'https://…' }
+      { name: '[LINK 2]', url: '' }, // TODO
+      { name: '[LINK 3]', url: '' }, // TODO
+      { name: '[LINK 4]', url: '' }, // TODO
+    ],
+  },
+};

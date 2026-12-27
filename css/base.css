@@ -1,0 +1,33 @@
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../assets/fonts/atkinson.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url('../assets/fonts/josefin.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Tilt Neon'; src: url('../assets/fonts/tiltneon.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --green: #14413a;
+  --green-deep: #0b241f;
+  --brass: #d9b56b;
+  --spinel: #cf2a55;
+  --display: 'Josefin Sans', 'Segoe UI', sans-serif;
+  --text: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --lift: 84px;
+}
+
+/* The reading panels take on the light outside */
+body { --panel: #fbfaf5; --ink: #1c2733; --soft: #51606e; --line: #d5d9d8; --accent: #b51f47; --focus: #14413a; }
+body[data-scene='sunrise'] { --panel: #fff7ef; --ink: #35212c; --soft: #6f5560; --line: #ecd6c8; }
+body[data-scene='sunset'] { --panel: #fff6e3; --ink: #372514; --soft: #6e5840; --line: #ead7b4; }
+body[data-scene='night'] { --panel: #131d2a; --ink: #edf1f6; --soft: #a9b7c6; --line: #2d3b4d; --accent: #ff8fab; --focus: #f0d79a; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: #0b241f; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.55 var(--text); color: var(--ink); overflow-x: hidden; }
+body.loading { overflow: hidden; height: 100vh; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.no-script { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; padding: 2rem; background: #0b241f; color: #f3ead2; text-align: center; }
+
+/* blanks that still need filling in */
+.todo { background: #ffe27a; color: #33270a; padding: 0 0.3em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

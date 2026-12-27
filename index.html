@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Spinel’s tower</title>
+  <meta name="description" content="Spinel’s tower. Come in and look around.">
+  <meta name="theme-color" content="#0b241f">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/josefin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/lift.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-scene="night" class="loading">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="loader" role="status">
+    <div class="door left"></div>
+    <div class="door right"></div>
+    <div class="arrival"><span class="sr">Loading the tower</span></div>
+  </div>
+
+  <header id="top"></header>
+  <main id="floors"></main>
+  <nav id="lift" aria-label="Floors"></nav>
+  <div id="bubble" aria-live="polite"></div>
+
+  <noscript>
+    <p class="no-script">Hi, I’m Spinel. My tower is built with JavaScript, so please turn it on to come in.</p>
+  </noscript>
+</body>
+</html>
