@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>No such floor</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b241f">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/lift.css">
+  <style>
+    body { min-height: 100vh; min-height: 100svh; background: #0b241f; color: #f6e6bd; }
+    main { position: relative; z-index: 60; min-height: inherit; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+    .arrival { position: static; transform: none; }
+    .needle { animation: lost 5s ease-in-out infinite; }
+    @keyframes lost { 0%, 100% { transform: rotate(-88deg); } 22% { transform: rotate(60deg); } 40% { transform: rotate(-20deg); } 63% { transform: rotate(84deg); } 80% { transform: rotate(10deg); } }
+    main > div:last-child { padding: 26px 34px 30px; background: #0b241f; border: 1px solid #b8924a; outline: 1px solid #b8924a; outline-offset: 4px; max-width: 27rem; }
+    h1 { font: 600 2.5rem/1.05 var(--display); text-wrap: balance; }
+    p { margin: 12px 0 24px; font-size: 1.15rem; }
+    a { display: inline-block; padding: 15px 24px 11px; border-radius: 4px; background: #d9b56b; color: #0b241f; font: 600 1.15rem/1.2 var(--display); text-decoration: none; }
+    a:hover { background: #f0d79a; }
+    @media (prefers-reduced-motion: reduce) { .needle { animation: none; transform: rotate(84deg); } }
+  </style>
+</head>
+<body class="loading">
+  <div id="loader" aria-hidden="true"><div class="door left"></div><div class="door right"></div></div>
+  <main>
+    <div class="arrival"><div class="dial" aria-hidden="true"><svg viewBox="0 0 120 66"><path class="face" d="M4 60a56 56 0 0 1 112 0v4H4z"/><path class="ring" d="M9 60a51 51 0 0 1 102 0"/><g class="marks"><text x="26" y="56">4</text><text x="60" y="28">0</text><text x="94" y="56">4</text></g><g class="needle"><path d="M58.3 58 60 15l1.7 43z"/></g><circle class="hub" cx="60" cy="58" r="5.5"/></svg></div></div>
+    <div>
+      <h1>This floor doesn’t exist</h1>
+      <p>I’ve looked everywhere between the basement and the roof. Let’s go back.</p>
+      <a href="/">Back to the tower</a>
+    </div>
+  </main>
+</body>
+</html>
