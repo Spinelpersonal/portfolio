@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Batch, canvasTexture, seeded } from '../scene/kit.js';
 import { buildShell, contactShadow } from './shell.js';
+import { buildCases } from './cases.js';
 import { ceilingLamp, plant } from './pieces.js';
 import { ROOM } from '../scene/layout.js';
 
@@ -49,9 +50,9 @@ export function favouritesRoom({ parent: shellGroup, m: all, content, world, roo
     }
     if (fill < 1) b.box(thin, tall, 0.2, m.satin, x + tall * 0.15, y - 0.002, sz + 0.05, { color: colors[0], rz: 0.24 });
   };
-  const GAMES = ['#c8313f', '#1e64a8', '#2b8a5b', '#e8e6df', '#d8782c', '#20242b'], FILMS = ['#1f2229', '#3c2b4f', '#6e2230', '#23405a', '#c9a24a', '#46505a'], BOOKS = ['#a8482f', '#d7c49b', '#38594f', '#7a8ea0', '#8b5e7b', '#e0d8c4'];
+  const GAMES = ['#c8313f', '#1e64a8', '#2b8a5b', '#e8e6df', '#d8782c', '#20242b'], ANIME = ['#1f2229', '#3c2b4f', '#6e2230', '#23405a', '#c9a24a', '#46505a'], BOOKS = ['#a8482f', '#d7c49b', '#38594f', '#7a8ea0', '#8b5e7b', '#e0d8c4'];
   spines(0, 3, 0.19, 0.015, GAMES); spines(1, 3, 0.19, 0.015, GAMES, 0.72);
-  spines(0, 2, 0.2, 0.017, FILMS); spines(1, 2, 0.2, 0.017, FILMS, 0.8);
+  spines(0, 2, 0.2, 0.017, ANIME); spines(1, 2, 0.2, 0.017, ANIME, 0.8);
   spines(0, 1, 0.27, 0.03, BOOKS, 0.62); spines(2, 3, 0.26, 0.032, BOOKS, 0.55);
   spines(1, 0, 0.315, 0.0055, ['#1c1d20', '#b33a3a', '#e6dfcf', '#2f5d73', '#d59b3a', '#4c6b46']); spines(2, 0, 0.315, 0.0055, ['#e6dfcf', '#1c1d20', '#824266', '#2f5d73', '#c8552f'], 0.9);
   // game console and controller
@@ -204,17 +205,21 @@ export function favouritesRoom({ parent: shellGroup, m: all, content, world, roo
   b.build(parent, -5);
 
   /* ---------- behaviour ---------- */
+  const centre = new THREE.Vector3(-1.9, 1.3, sz + 1.0);
+  const home = (c, r) => { const [x, y] = cell(c, r); return { x: x + 0.1, y, z: sz + 0.1 }; };
+  const cases = buildCases({ parent, m, lists: content.favourites, homes: { games: home(1, 3), anime: home(1, 2), music: home(1, 0) }, centre, world, stop });
   const FOCUS = {
     record: { look: at(px + 0.1, deckY + 0.3, pz), fit: [1.5, 1.25], tall: [1.1, 1.2], pitch: 32, yaw: 8, ceiling: level + 3.05, robot: at(px + 0.36, deckY + 0.6, pz - 0.02) },
-    shelf: { look: at(sx + cols * cw / 2 + 0.3, sy + rows * ch * 0.55, sz), fit: [3.3, 1.9], tall: [2.7, 1.9], pitch: 5, yaw: 8, ceiling: level + 3.05, robot: at(sx + cols * cw + 0.24, 1.2, sz + 0.75) },
+    shelf: { look: at(centre.x + 0.1, centre.y, centre.z), fit: [1.55, 0.72], tall: [0.95, 0.72], pitch: 5, yaw: 8, ceiling: level + 3.05, robot: at(centre.x + 0.2, centre.y - 0.52, centre.z - 0.3) },
   };
   let playing = false, speed = 0;
   const room = {
-    shell, lit: 1,
+    shell, lit: 1, cases,
     light: { x: 0.1, z: -5.0, tz: -0.35, drop: 0.62, color: '#ffe0b8', power: 15, fx: 1.5, fz: -4.4, fill: '#ffd2a4', fillPower: 7 },
     focus: FOCUS,
     setPlaying(on) { playing = on; },
-    update({ dt, look, calm }) {
+    update({ dt, look, calm, time }) {
+      cases.update({ dt, time, calm });
       speed += ((playing ? 1 : 0) - speed) * (1 - Math.exp(-dt * 2.2));
       if (!calm) record.rotation.y -= dt * speed * 3.49; // 33 1/3 turns a minute
       arm.rotation.y += ((playing ? PLAY : REST) - arm.rotation.y) * (1 - Math.exp(-dt * 2.6));
@@ -228,7 +233,7 @@ export function favouritesRoom({ parent: shellGroup, m: all, content, world, roo
     const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, sd)); p.visible = false; p.position.set(x, y, sz); parent.add(p);
     world.clickable(p, { stop, label, action: () => world.emit('shelf', key) });
   };
-  zone(sx + cw, sy + ch * 3.5, cw * 2, ch, 'Games', 'games'); zone(sx + cw, sy + ch * 2.5, cw * 2, ch, 'Films', 'films'); zone(sx + cw * 2, sy + ch * 0.5, cw * 2, ch, 'Music', 'music');
+  zone(sx + cw, sy + ch * 3.5, cw * 2, ch, 'Games', 'games'); zone(sx + cw, sy + ch * 2.5, cw * 2, ch, 'Anime', 'anime'); zone(sx + cw * 2, sy + ch * 0.5, cw * 2, ch, 'Music', 'music');
   for (const o of [lamp, ceiling.userData.shade]) world.clickable(o, { stop, label: 'Light switch', action: () => { room.lit = room.lit ? 0 : 1; world.emit('tick'); world.relight('favourites'); } });
   return room;
 }

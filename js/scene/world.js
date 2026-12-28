@@ -128,9 +128,9 @@ export class World {
   // Something in a room changed its light, for example a lamp was switched off.
   relight(id) { this.rooms[id].stale = true; }
 
-  // Anything the visitor can click. `object` may be a mesh or a group.
-  clickable(object, { stop, label, action }) {
-    const hit = { object, stop, label, action };
+  // Anything the visitor can click. `object` may be a mesh or a group, `when` says if it counts right now.
+  clickable(object, { stop, label, action, when }) {
+    const hit = { object, stop, label, action, when };
     this.targets.push(hit);
     return hit;
   }
@@ -142,6 +142,7 @@ export class World {
     let best = null;
     for (const t of this.targets) {
       if (this.rig.cellar ? t.stop >= 0 : t.stop !== undefined && Math.abs(this.stop - t.stop) > 0.1) continue;
+      if (t.when && !t.when()) continue;
       const hit = this.ray.intersectObject(t.object, true)[0];
       if (hit && (!best || hit.distance < best.distance)) best = { ...t, distance: hit.distance };
     }

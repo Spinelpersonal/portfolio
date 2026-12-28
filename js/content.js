@@ -55,9 +55,22 @@ export const content = {
       artist: '[ARTIST]', // TODO
       file: '', // TODO: 'assets/music/song.mp3'
     },
-    music: ['[ARTIST OR ALBUM 1]', '[ARTIST OR ALBUM 2]', '[ARTIST OR ALBUM 3]'], // TODO
-    games: ['[GAME 1]', '[GAME 2]', '[GAME 3]'], // TODO
-    films: ['[FILM OR SHOW 1]', '[FILM OR SHOW 2]', '[FILM OR SHOW 3]'], // TODO
+    // One case each, any number of them. `image` is the cover, like 'assets/images/cover.jpg'. Without one, a cover is drawn.
+    music: [ // square pictures fit best
+      { title: '[ARTIST OR ALBUM 1]', image: '' }, // TODO
+      { title: '[ARTIST OR ALBUM 2]', image: '' }, // TODO
+      { title: '[ARTIST OR ALBUM 3]', image: '' }, // TODO
+    ],
+    games: [ // upright pictures, 3:4
+      { title: '[GAME 1]', image: '' }, // TODO
+      { title: '[GAME 2]', image: '' }, // TODO
+      { title: '[GAME 3]', image: '' }, // TODO
+    ],
+    anime: [ // upright pictures, 5:7
+      { title: '[ANIME 1]', image: '' }, // TODO
+      { title: '[ANIME 2]', image: '' }, // TODO
+      { title: '[ANIME 3]', image: '' }, // TODO
+    ],
   },
 
   workshop: {

@@ -100,18 +100,27 @@ export class UI {
     const box = el('div', { id: 'shelf', role: 'tabpanel' });
     const tabs = {};
     this.shelf = (key, quiet) => {
-      box.replaceChildren(el('ul', {}, f[key].map((i) => el('li', {}, i))));
+      if (this.category !== key) {
+        this.category = key;
+        this.cases = f[key].map((c, i) => el('button', { type: 'button', onclick: () => this.emit('case', i) }, c.image ? el('img', { src: c.image, alt: '', loading: 'lazy' }) : null, c.title));
+        box.replaceChildren(el('ul', {}, this.cases.map((c) => el('li', {}, c))));
+      }
       for (const k in tabs) { tabs[k].setAttribute('aria-selected', String(k === key)); tabs[k].tabIndex = k === key ? 0 : -1; }
       if (!quiet) this.emit('shelf', key);
     };
-    const keys = ['music', 'games', 'films'];
+    const keys = ['music', 'games', 'anime'];
     const bar = el('div', { cls: 'tabs', role: 'tablist', 'aria-label': 'Favourites' }, keys.map((k, i) => (tabs[k] = el('button', {
-      type: 'button', role: 'tab', 'aria-controls': 'shelf', onclick: () => this.shelf(k),
+      type: 'button', role: 'tab', 'aria-controls': 'shelf',
+      // after a mouse click the arrow keys leaf through the cases, not the tabs
+      onclick: (e) => { this.shelf(k); if (e.detail) e.currentTarget.blur(); },
       onkeydown: (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = keys[(i + d + 3) % 3]; this.shelf(n); tabs[n].focus(); } },
     }, k[0].toUpperCase() + k.slice(1)))));
     this.shelf('music', true);
     return [record, bar, box];
   }
+
+  // Marks the case that is in front, or none.
+  choose(i) { this.cases.forEach((c, k) => (k === i ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'))); this.cases[i]?.scrollIntoView({ block: 'nearest' }); }
 
   setPlaying(on) { this.play.textContent = on ? 'Stop' : 'Play'; }
 
@@ -228,6 +237,7 @@ export class UI {
     clearTimeout(this.hush);
     this.hush = setTimeout(() => this.bubble.classList.remove('on'), seconds * 1000);
   }
+  quiet() { this.bubble.classList.remove('on'); }
 
   placeBubble(p) {
     if (!this.bubble.classList.contains('on')) return;

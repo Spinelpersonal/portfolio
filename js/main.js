@@ -82,7 +82,14 @@ const start = async () => {
     lookAt('record');
     if (!(await music.start())) robot.say(content.robot.noRecord, 5);
   };
-  const openShelf = (key) => { robot.idle = 0; lookAt('shelf'); ui.shelf(key, true); };
+  // the cases unfold from the shelf, and the list in the panel follows along
+  const openShelf = (key) => { robot.idle = 0; ui.quiet(); lookAt('shelf'); ui.shelf(key, true); ui.choose(room.cases.show(key)); sound.play('flap'); };
+  const chosen = (i) => { if (i < 0) return; robot.idle = 0; ui.choose(i); sound.play('tick'); };
+  const openCase = (i) => { if (room.cases.showing !== ui.category) openShelf(ui.category); chosen(room.cases.choose(i)); };
+  addEventListener('keydown', (e) => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by && room.cases.showing && !e.target.closest?.('.tabs')) chosen(room.cases.step(by)); });
+  let swipe = null;
+  addEventListener('touchstart', (e) => { swipe = e.touches.length === 1 && onScene(e) ? e.touches[0] : null; }, { passive: true });
+  addEventListener('touchend', (e) => { const end = e.changedTouches[0], x = swipe && end.clientX - swipe.clientX; if (swipe && Math.abs(x) > 40 && Math.abs(x) > 1.5 * Math.abs(end.clientY - swipe.clientY)) chosen(room.cases.step(x < 0 ? 1 : -1)); swipe = null; }, { passive: true });
   const look = (id, key) => { robot.idle = 0; world.lookCloser({ ...world.rooms[id].focus[key], stop: ui.indexOf(id) }); };
   const openLink = (i) => {
     const link = content.lobby.links[i]; sound.play('flap'); ui.mark('lobby', i);
@@ -94,9 +101,9 @@ const start = async () => {
     tick: () => sound.play('tick'), paint: () => { sound.play('splat'); robot.feel('wide', 1.6); reply('paint'); },
     bell: () => { sound.play('bell'); robot.spin = world.calm ? 0 : 1; reply('bell', 2.4); }, stars: () => reply('stars'),
     crystal: () => { sound.play('crystal'); robot.feel('love', 2.4); reply('crystal', 4); },
-    record: toggleRecord, shelf: openShelf, closer: (on) => { if (on) robot.override = world.rig.focused.robot; ui.showBack(on); },
+    record: toggleRecord, shelf: openShelf, case: openCase, closer: (on) => { room.cases.show(null); ui.choose(-1); if (on) robot.override = world.rig.focused.robot; ui.showBack(on); },
   };
-  ui.on('record', toggleRecord); ui.on('shelf', openShelf); ui.on('back', () => world.lookCloser(null));
+  ui.on('record', toggleRecord); ui.on('shelf', openShelf); ui.on('case', openCase); ui.on('back', () => world.lookCloser(null));
   addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (world.rig.cellar) up(); else world.lookCloser(null); });
   let through = false;
   world.updaters.push((state) => {
