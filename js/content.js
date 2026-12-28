@@ -2,7 +2,7 @@
 
 export const content = {
   site: {
-    signName: '[Nickname]', // TODO: nickname on the neon sign
+    signName: 'Spinels Abode',
   },
 
   // Things Spinel, the robot, says out loud
@@ -23,7 +23,7 @@ export const content = {
     stars: ['I can see your house from here.', 'Third star on the left is mine.'],
     emptyBox: 'That box is still empty.',
     basement: 'Oh. You weren’t supposed to find this.',
-    crystal: 'These are spinels. I’m named after them.',
+    crystal: 'These are spinels. I’m named after them. I love them lots.',
   },
 
   arrive: {
@@ -33,43 +33,43 @@ export const content = {
 
   roof: {
     title: 'Roof terrace',
-    name: '[NICKNAME]', // TODO: nickname
-    bio: '[ONE LINE ABOUT ME]', // TODO: one short sentence
+    name: 'Spinel',
+    bio: 'Curious tech-enthusiast.',
   },
 
   about: {
     title: 'Living room',
-    text: '[A FEW SENTENCES ABOUT ME]', // TODO: two to four sentences
+    text: 'I study to become an application developer. I am a big fan of open-source projects. I am a big fan of anime and japanese/chinese games.',
     facts: [
-      '[FACT 1]', // TODO
-      '[FACT 2]', // TODO
-      '[FACT 3]', // TODO
+      'I am Swiss,',
+      'I am still in school, studying Computer Science,',
+      'I love Rust and want Python to rot in hell <3',
     ],
-    pictures: ['', '', ''], // optional photos above the sofa: 'assets/images/photo.jpg'
+    pictures: ['assets/images/a2.jpg', 'assets/images/mizook.jpg', 'assets/images/teto.webp'],
   },
 
   favourites: {
     title: 'Record room',
     record: {
-      song: '[RECORD PLAYER SONG]', // TODO: song title
-      artist: '[ARTIST]', // TODO
-      file: '', // TODO: 'assets/music/song.mp3'
+      song: 'DᐳEᐳAᐳTᐳHᐳMᐳEᐳTᐳAᐳL',
+      artist: 'Panchiko',
+      file: 'assets/music/Deathmetal.m4a',
     },
     // One case each, any number of them. `image` is the cover, like 'assets/images/cover.jpg'. Without one, a cover is drawn.
     music: [ // square pictures fit best
-      { title: '[ARTIST OR ALBUM 1]', image: '' }, // TODO
-      { title: '[ARTIST OR ALBUM 2]', image: '' }, // TODO
-      { title: '[ARTIST OR ALBUM 3]', image: '' }, // TODO
+      { title: 'What even is b@#$%core? - hkmori', image: 'assets/images/insearchofalifeworthliving.webp' }, // TODO
+      { title: 'AiAiA - Ado', image: 'assets/images/AiAiA.webp' }, // TODO
+      { title: 'One Last You - Jen Bird (Xenoblade Chronicles 2 Soundtrack)', image: 'assets/images/xc2soundtrack.jpg' }, // TODO
     ],
     games: [ // upright pictures, 3:4
-      { title: '[GAME 1]', image: '' }, // TODO
-      { title: '[GAME 2]', image: '' }, // TODO
-      { title: '[GAME 3]', image: '' }, // TODO
+      { title: 'NieR:Automata', image: 'assets/images/nierautomata.webp' }, // TODO
+      { title: 'Xenoblade Chronicles 2', image: 'assets/images/xenobladechronicles2.webp' }, // TODO
+      { title: 'Doki Doki Literature Club', image: 'assets/images/ddlc.jpg' }, // TODO
     ],
     anime: [ // upright pictures, 5:7
-      { title: '[ANIME 1]', image: '' }, // TODO
-      { title: '[ANIME 2]', image: '' }, // TODO
-      { title: '[ANIME 3]', image: '' }, // TODO
+      { title: 'Cyberpunk Edgerunners', image: 'assets/images/cyberpunkedgerunners.jpg' }, // TODO
+      { title: 'Neon Genesis Evangelion: The End of Evangelion', image: 'assets/images/ngeteoe.jpg' }, // TODO
+      { title: 'Serial Experiments Lain', image: 'assets/images/serialexperimentslain.jpg' }, // TODO
     ],
   },
 
@@ -78,18 +78,18 @@ export const content = {
     text: 'Things I’ve built, broken and occasionally finished.',
     projects: [
       // `link` may stay empty
-      { name: '[PROJECT 1]', text: '[WHAT IT IS]', link: '' }, // TODO
-      { name: '[PROJECT 2]', text: '[WHAT IT IS]', link: '' }, // TODO
-      { name: '[PROJECT 3]', text: '[WHAT IT IS]', link: '' }, // TODO
+      { name: 'Media-Flyout', text: 'Rust-written flyout for all kinds of media', link: 'https://github.com/Spinelpersonal/media-flyout' },
+      { name: 'jump n run', text: 'jump n run game written in GML (Game Maker Language)', link: '' },
+      { name: 'Claude Code chat', text: 'Headless claude cli that responds via audio output using local tts', link: '' },
     ],
   },
 
   now: {
     title: 'Study',
     items: [
-      { label: 'Playing', text: '[CURRENT GAME]' }, // TODO
-      { label: 'Learning', text: '[WHAT I’M LEARNING]' }, // TODO
-      { label: 'Obsessed with', text: '[CURRENT OBSESSION]' }, // TODO
+      { label: 'Playing', text: 'Nier:Replicant ver.1.22474487139... & Hypixel Skyblock' },
+      { label: 'Learning', text: 'C# and Rust' },
+      { label: 'Obsessed with', text: 'grinding for a Hypermaxed Hyperion' },
     ],
   },
 
@@ -97,16 +97,16 @@ export const content = {
     title: 'Lobby',
     text: 'Thanks for visiting. You can find me here:',
     links: [
-      { name: '[LINK 1]', url: '' }, // TODO: { name: 'GitHub', url: 'https://…' }
-      { name: '[LINK 2]', url: '' }, // TODO
-      { name: '[LINK 3]', url: '' }, // TODO
-      { name: '[LINK 4]', url: '' }, // TODO
+      { name: 'GitHub', url: 'https://github.com/Spinelpersonal' },
+      { name: 'Discord: spinatine', url: 'https://discord.com/users/1513585702162403532' },
+      { name: 'Skycrypt (Skyblock account)', url: 'https://sky.shiiyu.moe/stats/Spinelplaiz/Watermelon' },
+      { name: 'Backloggd', url: 'https://backloggd.com/u/Spinelplaiz/' }, // TODO
     ],
   },
 
   // The hidden floor
   basement: {
     title: 'Basement',
-    text: '[SECRET MESSAGE]', // TODO: something only curious visitors get to read
+    text: 'Meow meow meow meow meow meow',
   },
 };
